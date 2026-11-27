@@ -1,0 +1,12 @@
+name: capabilities-monitor
+label: Capability Monitor
+version: 0.1.0
+description: Shows what each profile is allowed to do, the tool it is running right now, and one live row per MCP server.
+author: sh0umik
+license: MIT
+homepage: https://github.com/sh0umik/hermes-capability-monitor
+requires_hermes: ">=0.23.0"
+provides_tools: []
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
