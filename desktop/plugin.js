@@ -270,6 +270,28 @@ function RoutinesSection({ d }) {
       r.last_status ? jsx('span', { title: r.last_error || '', style: { color: statusColor(r.last_status === 'ok' ? 'ok' : r.last_status) }, children: r.last_status + (r.failure_streak ? ` · ${r.failure_streak} failures in a row` : '') }) : '—']) }) })
 }
 
+// Shown only when the Parallel Chat plugin is installed (it publishes globalThis.hermesParallelChat).
+function ParallelSection({ profile, now }) {
+  const pc = globalThis.hermesParallelChat
+  const [s, , reload] = usePoll(async () => (pc ? pc.state(profile) : null), [profile], 5000)
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  if (!pc) return null
+  const forks = pc.forks(profile)
+  const running = forks.filter(f => f.status === 'running' || f.status === 'starting')
+  const flip = async v => { setBusy(true); setMsg(null); try { await pc.setOn(profile, v); reload() } catch (e) { setMsg(`Could not change: ${e?.message || e}`) } finally { setBusy(false) } }
+  return jsx(Section, { id: 'parallel', title: 'Parallel Chat', right: s?.on ? `on · ${running.length} side thread${running.length === 1 ? '' : 's'} running` : 'off', children: jsxs('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }, children: [
+    jsxs('label', { style: { display: 'inline-flex', alignItems: 'center', gap: 8 }, children: [jsx(Toggle, { value: !!s?.on, disabled: busy || !s, onChange: flip }),
+      s?.on ? 'Messages sent while this bot is busy run at once in side threads.' : 'Off. Messages sent while this bot is busy wait their turn.'] }),
+    jsx('div', { style: { color: C.dim }, children: 'The switch also turns on background workers for this bot and sets busy messages to queue; turning it off restores the previous settings.' }),
+    msg ? jsx('div', { style: { color: C.bad }, children: msg }) : null,
+    forks.length ? jsx(Table, { cols: ['Side thread', 'State', 'Took', 'Answer'], empty: '',
+      rows: forks.slice(0, 10).map(f => [f.question.length > 70 ? `${f.question.slice(0, 70)}…` : f.question,
+        jsx('span', { style: { color: f.status === 'done' ? C.ok : f.status === 'error' ? C.bad : f.status.startsWith('stop') ? C.warn : C.accent }, children: f.status }),
+        `${Math.max(0, Math.round(((f.ended || now * 1000) - f.started) / 1000))}s`,
+        f.merged ? 'sent to main chat' : f.keptHere ? 'kept in side thread' : '—']) }) : null] }) })
+}
+
 function ActivitySection({ d, now }) {
   const active = d.active || []
   const a = d.activity || {}
@@ -341,6 +363,7 @@ function Page() {
         ['Memory writes', d.approvals?.memory ? 'need approval' : 'automatic'], ['Skill writes', d.approvals?.skills ? 'need approval' : 'automatic'], ['Command approvals', d.approvals?.mode || '—']
       ].map(([k, v]) => jsxs('div', { children: [jsx('div', { style: { color: C.dim, fontSize: 11 }, children: k }), jsx('div', { children: String(v ?? '—') })] }, k)) })] }) }) : null,
     tab === 'bot' && d ? jsx(ActivitySection, { d, now }) : null,
+    tab === 'bot' && d ? jsx(ParallelSection, { profile: d.profile, now }) : null,
     tab === 'bot' && d ? jsx(UsageSection, { u: d.usage }) : null,
     tab === 'bot' && d ? jsx(ContextSection, { profile: d.profile }) : null,
     tab === 'bot' && d ? jsx(Editor, { d, live, reload }) : null,

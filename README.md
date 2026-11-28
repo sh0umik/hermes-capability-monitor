@@ -19,6 +19,7 @@ One look at a Hermes profile: is it healthy, what may it do, what is it running,
 | Capabilities | Every toolset with an on/off switch |
 | Skills | Every skill with an on/off switch, use count, last used, number of edits, pinned state; plus *Recently applied or changed* (loads seen by the hooks and edits from Hermes' skill ledger) |
 | Routines | Schedule, state, next run, last run and result, failure streak |
+| Parallel Chat | Shown when [Parallel Chat](https://github.com/sh0umik/hermes-parallel-chat) is installed: the bot's on/off switch and its recent side threads (question, state, time, whether the answer went to the main chat) |
 | All bots | One row per profile: health, model, running, last active, tokens today, cache %, routines, failing, approvals, errors. Click a row to open that bot |
 
 | Token use | MCP servers |
@@ -26,6 +27,8 @@ One look at a Hermes profile: is it healthy, what may it do, what is it running,
 | ![Token use](docs/images/usage.png) | ![MCP servers](docs/images/mcp.png) |
 
 ![All bots](docs/images/fleet.png)
+
+![Parallel Chat section](docs/images/parallel.png)
 
 ## Change capabilities
 
