@@ -22,7 +22,7 @@ async function api(path, opts) {
   return r
 }
 const q = p => `profile=${encodeURIComponent(p)}&p=${encodeURIComponent(p)}`
-const post = (path, p, body) => api(`${path}?${q(p)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+const post = (path, p, body) => api(`${path}?${q(p)}`, { method: 'POST', body: body || {} })
 
 function usePoll(fn, deps, everyMs) {
   const [data, setData] = useState(null)
