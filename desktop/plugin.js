@@ -389,6 +389,11 @@ function Pane() {
     d ? jsx(Section, { title: 'Running now', children: active.length
       ? jsx('div', { children: active.map((a, i) => jsxs('div', { style: { display: 'flex', alignItems: 'center', gap: 6, padding: '2px 0' }, children: [jsx(Dot, { color: a.stuck ? C.bad : C.accent, pulse: true }), jsx('strong', { children: a.tool }), a.server ? jsx('span', { style: { color: C.dim }, children: a.server }) : null, jsx('span', { style: { marginLeft: 'auto', color: C.dim }, children: `${Math.max(0, Math.round(now - a.started_at))}s` })] }, i)) })
       : jsx('div', { style: { color: C.dim, overflowWrap: 'anywhere' }, children: d.recent?.[0] ? `Idle · last ${d.recent[0].tool} (${d.recent[0].status}) ${ago(d.recent[0].at, now)}` : 'Idle' }) }) : null,
+    d && (d.activity?.top_tools || []).length ? jsx(Section, { title: 'Tools used', right: `${d.activity.calls_24h || 0} calls · ${d.activity.errors_24h || 0} errors in 24h`, children: jsx('div', { children:
+      [...d.activity.top_tools].sort((a, b) => (b.last_at || 0) - (a.last_at || 0)).map(t => jsxs('div', { style: { display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, padding: '2px 0' }, children: [
+        jsx(Dot, { color: t.last_status === 'ok' ? C.ok : t.last_status ? C.bad : C.dim }),
+        jsx('span', { title: t.server ? `MCP: ${t.server}` : '', style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }, children: t.tool }),
+        jsx('span', { style: { marginLeft: 'auto', color: C.dim, whiteSpace: 'nowrap' }, children: `${t.calls}×${t.errors ? ` · ${t.errors} err` : ''}${t.last_at ? ` · ${ago(t.last_at, now)}` : ''}` })] }, t.tool)) }) }) : null,
     d ? jsx(Section, { title: 'This chat & today', children: jsxs('div', { children: [
       pct != null ? jsxs('div', { style: { marginBottom: 6 }, children: [row('Context', `${pct.toFixed(0)}%${usage?.context_max ? ` of ${num(usage.context_max)}` : ''}`), jsx(Bar, { pct, color: pct > 80 ? C.bad : pct > 50 ? C.warn : C.accent })] }) : null,
       row('Tokens today', num((t.input_tokens || 0) + (t.output_tokens || 0))), row('Cache hit today', t.cache_hit_pct != null ? `${t.cache_hit_pct}%` : '—'),
@@ -434,7 +439,10 @@ function registerPane() {
   if (!CTX || !paneAtom.get()) return
   try {
     paneDisposer = CTX.register({ id: 'pane', area: PANES_AREA, title: 'Capability Monitor',
-      data: { placement: 'right', dock: { pane: 'workspace', pos: 'right' }, width: '340px' }, render: () => jsx(Pane, {}) })
+      // Same shape as Hermes' own Scheduled jobs pane: a tab you can drag to another zone, and a width you
+      // can drag with the sash (min/max bound it).
+      data: { placement: 'main', dock: { pane: 'workspace', pos: 'right' }, width: '340px', minWidth: '260px', maxWidth: '60vw',
+        tabTitle: () => 'Capability Monitor', tabTitleText: () => 'Capability Monitor' }, render: () => jsx(Pane, {}) })
   } catch { paneDisposer = null }
 }
 function setShowPane(v) { paneAtom.set(!!v); writeStored(PANE_KEY, !!v); paneAtom.get() ? registerPane() : clearPane() }

@@ -3,7 +3,7 @@
   "label": "Capability Monitor",
   "description": "Profile capabilities, live tool activity and MCP status",
   "icon": "Shield",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "tab": { "path": "/capabilities-monitor", "position": "end", "hidden": true },
   "entry": "dist/index.js",
   "api": "plugin_api.py"

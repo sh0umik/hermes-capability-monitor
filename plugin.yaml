@@ -1,6 +1,6 @@
 name: capabilities-monitor
 label: Capability Monitor
-version: 0.2.2
+version: 0.2.3
 description: Shows what each profile is allowed to do, the tool it is running right now, and one live row per MCP server.
 author: sh0umik
 license: MIT

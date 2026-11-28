@@ -49,7 +49,7 @@ Toolset switches edit `agent.disabled_toolsets`. Toolsets that Hermes keeps off 
 | Where | What |
 |---|---|
 | Sidebar → **Capability Monitor** | Full page: *This bot* (with a profile picker) and *All bots* |
-| Right sidebar | Docked pane for the bot you have open (on by default) |
+| Right sidebar | A **Capability Monitor** tab for the bot you have open (on by default): health, running now, tools used, today's tokens, MCP servers, capabilities, skills used. Drag the tab to another zone like any Hermes pane, and drag its edge to resize |
 | Status bar | Chip with the running tool, or `idle` |
 
 <p><img src="docs/images/pane.png" width="300" alt="Docked pane"> <img src="docs/images/sidebar.png" width="300" alt="Sidebar entry"></p>
