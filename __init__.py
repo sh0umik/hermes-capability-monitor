@@ -143,7 +143,15 @@ def on_post_tool_call(**kw):
                 if status != "ok":
                     m["errors"] += 1
                     m["last_error"] = str(kw.get("error_message") or status)[:200]
-            st["recent"] = ([{"tool": real, "server": srv, "status": status, "ms": ms, "at": now,
+            skill = None
+            args = kw.get("args") if isinstance(kw.get("args"), dict) else {}
+            if real in ("skill_view", "skill_manage", "skills_view") and status == "ok":
+                skill = args.get("name") or args.get("skill")
+                if skill:
+                    sk = st.setdefault("skills", {}).setdefault(str(skill), {"loads": 0})
+                    sk.update(loads=sk["loads"] + 1, last_at=now, last_session=kw.get("session_id"),
+                              last_action=args.get("action") or ("view" if real != "skill_manage" else "manage"))
+            st["recent"] = ([{"tool": real, "server": srv, "status": status, "ms": ms, "at": now, "skill": skill,
                               "session_id": kw.get("session_id")}] + st["recent"])[:_RECENT]
             st["last"] = st["recent"][0]
         _update(fn)
